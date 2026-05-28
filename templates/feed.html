@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% for post in posts %}
+<div class="card">
+
+    <b>@{{ post.username }}</b>
+    <p>{{ post.content }}</p>
+
+    <a href="#" class="like-btn" data-id="{{ post.id }}">
+        ❤️ <span id="like-count-{{ post.id }}">{{ post.likes }}</span>
+    </a>
+
+    {% if user_id == post.user_id %}
+        <a href="/delete/{{ post.id }}">🗑 удалить</a>
+    {% endif %}
+
+    <button onclick="toggleComments({{ post.id }})">
+        💬 комментарии
+    </button>
+
+    <div id="comments-{{ post.id }}" style="display:none; margin-top:10px;">
+
+        <form class="comment-form" data-post="{{ post.id }}">
+            <input name="content" placeholder="Написать комментарий..." required>
+            <button type="submit">Отправить</button>
+        </form>
+
+        <div id="comments-list-{{ post.id }}">
+
+            {% for c in comments %}
+                {% if c.post_id == post.id and not c.parent_id %}
+
+                    <div class="comment">
+
+                        <b>{{ c.username }}</b>
+                        <p>{{ c.content }}</p>
+
+                        <a href="#" class="comment-like" data-id="{{ c.id }}">
+                            ❤️ <span id="comment-like-count-{{ c.id }}">{{ c.likes if c.likes else 0 }}</span>
+                        </a>
+
+                        {% if user_id == c.user_id %}
+                            <a href="/delete_comment/{{ c.id }}">🗑 удалить</a>
+                        {% endif %}
+
+                        <form method="post" action="/reply/{{ c.id }}/{{ post.id }}">
+                            <input name="content" placeholder="ответить...">
+                        </form>
+
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endfor %}
+
+<script>
+function toggleComments(id){
+    const el = document.getElementById("comments-" + id);
+    el.style.display = (el.style.display === "none") ? "block" : "none";
+}
+</script>
+
+<script>
+document.querySelectorAll(".like-btn").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+        e.preventDefault();
+
+        const postId = btn.dataset.id;
+
+        const res = await fetch("/like/" + postId);
+        const data = await res.json();
+
+        if (data.error === "not_logged") {
+            alert("Сначала войдите");
+            return;
+        }
+
+        document.getElementById("like-count-" + postId).innerText = data.likes;
+
+        btn.classList.add("liked");
+        setTimeout(() => btn.classList.remove("liked"), 300);
+    });
+});
+</script>
+
+<script>
+document.querySelectorAll(".comment-form").forEach(form => {
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const postId = form.dataset.post;
+        const input = form.querySelector("input");
+
+        if (!input.value.trim()) return;
+
+        const formData = new FormData();
+        formData.append("content", input.value);
+
+        const res = await fetch("/comment/" + postId, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if (data.error === "not_logged") {
+            alert("Сначала войдите");
+            return;
+        }
+
+        const container = document.getElementById("comments-list-" + postId);
+
+        const div = document.createElement("div");
+        div.className = "comment";
+
+        div.innerHTML = `
+            <b>${data.username}</b>
+            <p>${data.content}</p>
+
+            <a href="/like_comment/${data.id}">
+                ❤️ 0
+            </a>
+
+            <a href="/delete_comment/${data.id}">🗑 удалить</a>
+
+            <form method="post" action="/reply/${data.id}/${postId}">
+                <input name="content" placeholder="ответить...">
+            </form>
+        `;
+
+        container.prepend(div);
+
+        input.value = "";
+    });
+});
+</script>
+
+<script>
+document.querySelectorAll(".comment-like").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+        e.preventDefault();
+
+        const id = btn.dataset.id;
+
+        const res = await fetch("/like_comment/" + id);
+        const data = await res.json();
+
+        if (data.error === "not_logged") {
+            alert("Сначала войдите");
+            return;
+        }
+
+        document.getElementById("comment-like-count-" + id).innerText = data.likes;
+
+        btn.classList.add("liked");
+        setTimeout(() => btn.classList.remove("liked"), 200);
+    });
+});
+</script>
+
+{% endblock %}

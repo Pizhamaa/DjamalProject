@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>МиниСоцсеть</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="/">МиниСоц</a>
+
+    <div class="nav-center">
+        <a href="/">Лента</a>
+        <a href="/create">Создать</a>
+    </div>
+
+    <div class="nav-right">
+        {% if username %}
+            <span class="user">@{{ username }}</span>
+            <a class="btn danger" href="/logout">Выйти</a>
+        {% else %}
+            <a class="btn" href="/login">Вход</a>
+            <a class="btn primary" href="/register">Регистрация</a>
+        {% endif %}
+    </div>
+
+</nav>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="create-wrapper">
+
+    <div class="create-card">
+
+        <h2>Создать пост</h2>
+        <p class="sub">Поделись своими мыслями с другими</p>
+
+        <form method="post">
+
+            <textarea name="content" placeholder="Что у тебя на уме?" required></textarea>
+
+            <button type="submit" class="btn primary full">
+                🚀 Опубликовать
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
